@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Add to Cart</title>
+</head>
+<body>
+    <h1>Test Add to Cart</h1>
+    <button onclick="testAddToCart()">Click Here to Add Bibimbap to Cart</button>
+    
+    <div id="result"></div>
+    
+    <script>
+        async function testAddToCart() {
+            console.log('Testing add to cart...');
+            
+            const formData = new FormData();
+            formData.append('menu_id', 1); // Bibimbap
+            formData.append('quantity', 1);
+            
+            try {
+                const response = await fetch('http://localhost:8000/customer/cart', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': 'test-token', // You need to get real token
+                        'Accept': 'application/json',
+                    },
+                    credentials: 'include', // Important for session cookies
+                    body: formData
+                });
+                
+                console.log('Response:', response);
+                const data = await response.json();
+                console.log('Data:', data);
+                
+                document.getElementById('result').innerHTML = `
+                    <h3>Response Status: ${response.status}</h3>
+                    <pre>${JSON.stringify(data, null, 2)}</pre>
+                `;
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('result').innerHTML = `
+                    <h3 style="color: red;">Error: ${error.message}</h3>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>
